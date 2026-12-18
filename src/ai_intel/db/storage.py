@@ -105,6 +105,29 @@ def _connect_pg8000(database_url: str) -> _Pg8000ConnWrapper:
     return _Pg8000ConnWrapper(raw_conn)
 
 
+def _normalize_postgres_url(url: str) -> str:
+    """Clean Neon/PostgreSQL URLs for psycopg compatibility (strips unsupported channel_binding or extra trailing text)."""
+    from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+    raw = (url or "").strip().strip('"').strip("'")
+    if raw.startswith("DATABASE_URL="):
+        raw = raw.split("=", 1)[1].strip().strip('"').strip("'")
+    # If pasted twice back-to-back, keep only the first URI
+    for scheme in ("postgresql://", "postgres://"):
+        second = raw.find(scheme, len(scheme))
+        if second != -1:
+            raw = raw[:second].strip()
+    parsed = urlparse(raw)
+    clean_pairs = [
+        (k, v.split("=")[0].strip() if "=" in v else v.strip())
+        for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        if k.lower() != "channel_binding"
+    ]
+    if not any(k.lower() == "sslmode" for k, _ in clean_pairs) and "neon.tech" in (parsed.hostname or ""):
+        clean_pairs.append(("sslmode", "require"))
+    return urlunparse(parsed._replace(query=urlencode(clean_pairs)))
+
+
 class Database:
     """Thread-safe, dual-dialect persistence layer (SQLite or PostgreSQL)."""
 
@@ -112,6 +135,8 @@ class Database:
         self.settings = settings
         self.database_url = settings.database_url
         self.dialect = "postgres" if self.database_url.startswith(("postgres://", "postgresql://")) else "sqlite"
+        if self.dialect == "postgres":
+            self.database_url = _normalize_postgres_url(self.database_url)
         self.sqlite_path = Path(settings.sqlite_path)
         if self.dialect == "sqlite":
             self.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
