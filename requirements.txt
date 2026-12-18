@@ -1,0 +1,15 @@
+httpx>=0.27.0
+pydantic>=2.7.0
+Jinja2>=3.1.0
+Flask>=3.0.0
+tenacity>=8.2.0
+python-dateutil>=2.9.0
+tzdata>=2024.1
+google-genai>=3.8.0
+google-auth>=2.29.0
+PyYAML>=6.0.0
+gunicorn>=22.0.0
+psycopg[binary]>=3.2.0; sys_platform != 'win32'
+pg8000>=1.31.0
+youtube-transcript-api>=0.6.2
+yt-dlp>=2024.12.0

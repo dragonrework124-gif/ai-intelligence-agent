@@ -1,0 +1,310 @@
+"""Seed source registry covering official labs, model catalogs, arXiv, GitHub, tech journalism, YouTube, and X/open-social."""
+
+from __future__ import annotations
+
+from typing import List
+
+from ai_intel.models import SourceCategory, SourceRecord
+
+
+def default_sources() -> List[SourceRecord]:
+    """Curated, high-signal AI ecosystem sources with credibility weights."""
+    return [
+        # --- A. Official AI Lab Blogs & Primary Sources ---
+        SourceRecord(
+            name="OpenAI News",
+            url="https://openai.com/news/rss.xml",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=1.0,
+            metadata={"org": "OpenAI"},
+        ),
+        SourceRecord(
+            name="Google DeepMind Blog",
+            url="https://deepmind.google/blog/rss.xml",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=1.0,
+            metadata={"org": "Google DeepMind"},
+        ),
+        SourceRecord(
+            name="Google AI Blog",
+            url="https://blog.google/technology/ai/rss/",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=0.98,
+            metadata={"org": "Google"},
+        ),
+        SourceRecord(
+            name="Anthropic News",
+            url="https://www.anthropic.com/news",
+            category=SourceCategory.OFFICIAL,
+            source_type="html_news",
+            credibility_weight=1.0,
+            metadata={"org": "Anthropic"},
+        ),
+        SourceRecord(
+            name="Hugging Face Blog",
+            url="https://huggingface.co/blog/feed.xml",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=0.95,
+            metadata={"org": "Hugging Face"},
+        ),
+        SourceRecord(
+            name="Microsoft Research Blog",
+            url="https://www.microsoft.com/en-us/research/feed/",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=0.95,
+            metadata={"org": "Microsoft Research"},
+        ),
+        SourceRecord(
+            name="NVIDIA Blog",
+            url="https://blogs.nvidia.com/feed/",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=0.95,
+            metadata={"org": "NVIDIA"},
+        ),
+        SourceRecord(
+            name="Meta Engineering ML",
+            url="https://engineering.fb.com/category/ml-applications/feed/",
+            category=SourceCategory.OFFICIAL,
+            source_type="rss",
+            credibility_weight=0.95,
+            metadata={"org": "Meta AI"},
+        ),
+        # --- Live Model Catalogs & Pricing/Context Monitors ---
+        SourceRecord(
+            name="OpenRouter Models API",
+            url="https://openrouter.ai/api/v1/models",
+            category=SourceCategory.MODEL_CATALOG,
+            source_type="openrouter_api",
+            credibility_weight=0.95,
+            metadata={"purpose": "new_models_pricing_context_windows"},
+        ),
+        SourceRecord(
+            name="Hugging Face Trending Models",
+            url="https://huggingface.co/api/models?sort=trending&limit=25",
+            category=SourceCategory.MODEL_CATALOG,
+            source_type="hf_models_api",
+            credibility_weight=0.92,
+            metadata={"purpose": "open_weights_releases"},
+        ),
+        # --- B. Research Papers ---
+        SourceRecord(
+            name="arXiv cs.AI + cs.CL + cs.LG + cs.MA",
+            url="https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.CL+OR+cat:cs.LG+OR+cat:cs.MA&sortBy=submittedDate&sortOrder=descending&max_results=30",
+            category=SourceCategory.RESEARCH_PAPER,
+            source_type="arxiv",
+            credibility_weight=0.92,
+            metadata={"categories": ["cs.AI", "cs.CL", "cs.LG", "cs.MA"]},
+        ),
+        SourceRecord(
+            name="Hugging Face Daily Papers",
+            url="https://huggingface.co/api/daily_papers",
+            category=SourceCategory.RESEARCH_PAPER,
+            source_type="hf_papers_api",
+            credibility_weight=0.93,
+            metadata={"purpose": "curated_research_papers"},
+        ),
+        # --- C. GitHub & Open Source Releases ---
+        SourceRecord(
+            name="GitHub: googleapis/python-genai",
+            url="https://api.github.com/repos/googleapis/python-genai/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.96,
+            metadata={"repo": "googleapis/python-genai", "org": "Google"},
+        ),
+        SourceRecord(
+            name="GitHub: openai/openai-python",
+            url="https://api.github.com/repos/openai/openai-python/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.96,
+            metadata={"repo": "openai/openai-python", "org": "OpenAI"},
+        ),
+        SourceRecord(
+            name="GitHub: anthropics/anthropic-sdk-python",
+            url="https://api.github.com/repos/anthropics/anthropic-sdk-python/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.96,
+            metadata={"repo": "anthropics/anthropic-sdk-python", "org": "Anthropic"},
+        ),
+        SourceRecord(
+            name="GitHub: vllm-project/vllm",
+            url="https://api.github.com/repos/vllm-project/vllm/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.93,
+            metadata={"repo": "vllm-project/vllm", "org": "vLLM"},
+        ),
+        SourceRecord(
+            name="GitHub: ollama/ollama",
+            url="https://api.github.com/repos/ollama/ollama/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.92,
+            metadata={"repo": "ollama/ollama", "org": "Ollama"},
+        ),
+        SourceRecord(
+            name="GitHub: huggingface/transformers",
+            url="https://api.github.com/repos/huggingface/transformers/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.95,
+            metadata={"repo": "huggingface/transformers", "org": "Hugging Face"},
+        ),
+        SourceRecord(
+            name="GitHub: langchain-ai/langgraph",
+            url="https://api.github.com/repos/langchain-ai/langgraph/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.88,
+            metadata={"repo": "langchain-ai/langgraph", "org": "LangChain"},
+        ),
+        SourceRecord(
+            name="GitHub: modelcontextprotocol/python-sdk",
+            url="https://api.github.com/repos/modelcontextprotocol/python-sdk/releases?per_page=5",
+            category=SourceCategory.GITHUB,
+            source_type="github_release",
+            credibility_weight=0.90,
+            metadata={"repo": "modelcontextprotocol/python-sdk", "org": "MCP"},
+        ),
+        # --- D. Technology Journalism & Credible Independent Analysts ---
+        SourceRecord(
+            name="Simon Willison's Weblog",
+            url="https://simonwillison.net/atom/everything/",
+            category=SourceCategory.TECH_JOURNALISM,
+            source_type="rss",
+            credibility_weight=0.88,
+            metadata={"focus": "developer_ai_models"},
+        ),
+        SourceRecord(
+            name="MIT Technology Review — AI",
+            url="https://www.technologyreview.com/topic/artificial-intelligence/feed",
+            category=SourceCategory.TECH_JOURNALISM,
+            source_type="rss",
+            credibility_weight=0.85,
+            metadata={"focus": "ai_journalism"},
+        ),
+        SourceRecord(
+            name="Ars Technica — AI",
+            url="https://feeds.arstechnica.com/arstechnica/technology-lab",
+            category=SourceCategory.TECH_JOURNALISM,
+            source_type="rss",
+            credibility_weight=0.82,
+            metadata={"focus": "tech_journalism"},
+        ),
+        SourceRecord(
+            name="TechCrunch — AI",
+            url="https://techcrunch.com/category/artificial-intelligence/feed/",
+            category=SourceCategory.TECH_JOURNALISM,
+            source_type="rss",
+            credibility_weight=0.78,
+            metadata={"focus": "ai_industry"},
+        ),
+        SourceRecord(
+            name="Hacker News — AI Frontpage (Algolia)",
+            url="https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points>40&query=AI+OR+LLM+OR+model+OR+benchmark",
+            category=SourceCategory.TECH_JOURNALISM,
+            source_type="hn_algolia",
+            credibility_weight=0.75,
+            metadata={"focus": "developer_discussions"},
+        ),
+        # --- E. Video Intelligence Channels (Official YouTube Atom RSS — 0 Quota!) ---
+        SourceRecord(
+            name="YouTube: OpenAI",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A",
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.98,
+            metadata={"channel_id": "UCXZCJLdBC09xxGZ6gcdrc6A", "org": "OpenAI"},
+        ),
+        SourceRecord(
+            name="YouTube: Anthropic",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA",
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.98,
+            metadata={"channel_id": "UCrDwWp7EBBv4NwvScIpBDOA", "org": "Anthropic"},
+        ),
+        SourceRecord(
+            name="YouTube: Google DeepMind",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A",
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.98,
+            metadata={"channel_id": "UCP7jMXSY2xbc3KCAE0MHQ-A", "org": "Google DeepMind"},
+        ),
+        SourceRecord(
+            name="YouTube: NVIDIA",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCHuiy8bXnmK5nisYHUd1J5g",
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.94,
+            metadata={"channel_id": "UCHuiy8bXnmK5nisYHUd1J5g", "org": "NVIDIA"},
+        ),
+        SourceRecord(
+            name="YouTube: Andrej Karpathy",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ",
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.95,
+            metadata={"channel_id": "UCXUPKJO5MZQN11PqgIvyuvQ", "org": "Independent"},
+        ),
+        SourceRecord(
+            name="YouTube: Yannic Kilcher",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCZHmQk67mSJgfCCTn7xBfew",
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.88,
+            metadata={"channel_id": "UCZHmQk67mSJgfCCTn7xBfew", "org": "Independent"},
+        ),
+        SourceRecord(
+            name="YouTube: AI Engineer",
+            url="https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kblGmBJr VHF4L1aA".replace(" ", ""),
+            category=SourceCategory.VIDEO,
+            source_type="youtube_rss",
+            credibility_weight=0.86,
+            metadata={"channel_id": "UCLKPca3kblGmBJrVHF4L1aA", "org": "AI Engineer"},
+        ),
+        # --- F. X / Twitter Intelligence Seed Accounts (Official API v2 when configured) ---
+        SourceRecord(
+            name="X Monitor: Frontier AI Labs & Researchers",
+            url="https://api.x.com/2/tweets/search/recent",
+            category=SourceCategory.X_SOCIAL,
+            source_type="x_api_v2",
+            credibility_weight=0.82,
+            metadata={
+                "seed_accounts": [
+                    "OpenAI", "AnthropicAI", "GoogleDeepMind", "xai", "deepseek_ai",
+                    "AIatMeta", "NVIDIAAI", "huggingface", "Alibaba_Qwen",
+                    "lmsysorg", "ArtificialAnlys", "karpathy", "sama",
+                    "DarioAmodei", "demishassabis", "JeffDean", "ylecun", "DrJimFan",
+                ],
+                "queries": [
+                    "(from:OpenAI OR from:AnthropicAI OR from:GoogleDeepMind OR from:xai OR from:deepseek_ai) -is:retweet",
+                    "(from:AIatMeta OR from:NVIDIAAI OR from:huggingface OR from:Alibaba_Qwen OR from:lmsysorg OR from:ArtificialAnlys) -is:retweet",
+                    "(from:karpathy OR from:JeffDean OR from:demishassabis OR from:DrJimFan) (model OR benchmark OR paper OR release OR agent) -is:retweet",
+                ],
+            },
+        ),
+        # --- G. Open Social (Compliant Zero-Cost Bluesky AI Signal Complement) ---
+        SourceRecord(
+            name="Bluesky AI Research & Releases",
+            url="https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts",
+            category=SourceCategory.OPEN_SOCIAL,
+            source_type="bsky_api",
+            credibility_weight=0.72,
+            metadata={
+                "queries": [
+                    "new AI model benchmark release",
+                    "arXiv LLM agent paper",
+                ]
+            },
+        ),
+    ]

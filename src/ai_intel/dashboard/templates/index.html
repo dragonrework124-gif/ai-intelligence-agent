@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>AI Intelligence Agent — Operations Console</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f2f5;
+      --border: #dfe3ea;
+      --text: #0f172a;
+      --text-muted: #526075;
+      --accent: #1d4ed8;
+      --accent-soft: #e8f0fe;
+      --ok-bg: #e6f4ea;
+      --ok-fg: #137333;
+      --warn-bg: #fef7e0;
+      --warn-fg: #9a5200;
+      --err-bg: #fce8e6;
+      --err-fg: #b3261e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-subtle: #192233;
+      --border: #253047;
+      --text: #eef2f8;
+      --text-muted: #93a3ba;
+      --accent: #60a5fa;
+      --accent-soft: #172540;
+      --ok-bg: #112b1d;
+      --ok-fg: #6ee7b7;
+      --warn-bg: #31230b;
+      --warn-fg: #fcd34d;
+      --err-bg: #341417;
+      --err-fg: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 7px;
+      background: var(--text); color: var(--surface);
+      display: grid; place-items: center; font-weight: 800; font-family: var(--mono); font-size: 13px;
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+    .brand .sub { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+    .nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav button, .btn {
+      font: inherit; font-weight: 600; font-size: 13px;
+      padding: 7px 12px; border-radius: 7px; cursor: pointer;
+      border: 1px solid transparent; background: transparent; color: var(--text-muted);
+    }
+    .nav button.active { background: var(--accent-soft); color: var(--accent); border-color: var(--border); }
+    .nav button:hover:not(.active) { background: var(--surface-subtle); color: var(--text); }
+    .btn-outline { border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    main { max-width: 1220px; margin: 0 auto; padding: 24px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 14px; font-weight: 700; letter-spacing: .01em; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); font-weight: 700; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .b-err { background: var(--err-bg); color: var(--err-fg); }
+    .b-neutral { background: var(--surface-subtle); color: var(--text-muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    input[type="search"], input[type="number"], input[type="password"], select {
+      font: inherit; padding: 7px 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .muted { color: var(--text-muted); }
+    .empty { padding: 28px; text-align: center; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 8px; }
+    dialog {
+      width: min(860px, 94vw); max-height: 88vh; padding: 0; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, .55); }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .modal-body { padding: 18px; overflow: auto; max-height: 74vh; }
+    iframe.report-frame { width: 100%; height: 64vh; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .status-toast {
+      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      background: var(--surface-subtle); font-family: var(--mono); font-size: 12px; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div>
+        <h1>AI Intelligence Agent</h1>
+        <div class="sub" id="clock-line">Loading Europe/Lisbon clock...</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Primary Navigation">
+      <button class="active" data-view="overview">Overview</button>
+      <button data-view="reports">Reports</button>
+      <button data-view="library">Intelligence Library</button>
+      <button data-view="integrations">Integrations &amp; Sources</button>
+      <button data-view="settings">Controls &amp; Settings</button>
+    </nav>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-outline" id="theme-toggle" type="button">Theme</button>
+      <button class="btn btn-outline" id="refresh-btn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="grid grid-4" id="kpi-cards"></div>
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="card">
+          <h2>Next Scheduled Daily Reports (Europe/Lisbon)</h2>
+          <div id="schedule-box"></div>
+        </div>
+        <div class="card">
+          <h2>Integration Health (Live)</h2>
+          <div id="integration-summary"></div>
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="card">
+          <h2>Recent Email Deliveries</h2>
+          <div class="table-wrap" id="deliveries-table"></div>
+        </div>
+        <div class="card">
+          <h2>Recent Pipeline Runs</h2>
+          <div class="table-wrap" id="runs-table"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h2>System Event Log</h2>
+        <div class="table-wrap" id="logs-table"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="view-reports" class="view">
+      <div class="card">
+        <h2>Generated Report Archive</h2>
+        <div class="toolbar">
+          <select id="report-filter-type" aria-label="Report Type">
+            <option value="">All Reports</option>
+            <option value="model_watch">Report A — Model Watch (07:00)</option>
+            <option value="briefing">Report B — AI Intelligence Briefing (10:00)</option>
+          </select>
+          <input type="search" id="report-search" placeholder="Search subject or content..." />
+          <button class="btn btn-outline" id="report-search-btn" type="button">Filter</button>
+        </div>
+        <div class="table-wrap" id="reports-table"></div>
+      </div>
+    </section>
+
+    <!-- INTELLIGENCE LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="card">
+        <h2>Intelligence Library</h2>
+        <div class="toolbar">
+          <select id="library-section" aria-label="Library Section">
+            <option value="models">Models</option>
+            <option value="benchmarks">Benchmarks</option>
+            <option value="stories">All Verified Stories</option>
+            <option value="x_posts">X / Twitter Discoveries</option>
+            <option value="videos">Video Analyses</option>
+            <option value="papers">Research Papers</option>
+            <option value="repos">Open-Source Releases</option>
+          </select>
+          <input type="search" id="library-search" placeholder="Search models, benchmarks, orgs..." />
+          <button class="btn btn-outline" id="library-search-btn" type="button">Search</button>
+        </div>
+        <div class="table-wrap" id="library-table"></div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS & SOURCES -->
+    <section id="view-integrations" class="view">
+      <div class="grid grid-2" id="integrations-cards"></div>
+      <div class="card" style="margin-top:16px;">
+        <h2>Monitored Source Registry</h2>
+        <div class="table-wrap" id="sources-table"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS & MANUAL CONTROLS -->
+    <section id="view-settings" class="view">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Manual Execution Controls</h2>
+          <p class="muted">Authorized administrators can trigger a live research cycle, generate reports, or run a dry-run delivery check. Real Gmail delivery remains locked unless <code>GMAIL_AUTHORIZED=true</code>.</p>
+          <div class="toolbar">
+            <input type="password" id="admin-token-input" placeholder="Admin API token (optional on localhost)" style="flex:1;" />
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-primary" data-action="discover" type="button">Run Research Cycle</button>
+            <button class="btn btn-outline" data-action="model_watch" type="button">Generate Model Watch (Dry Run)</button>
+            <button class="btn btn-outline" data-action="briefing" type="button">Generate Briefing (Dry Run)</button>
+            <button class="btn btn-outline" data-action="test_email" type="button">Test Email Check (Dry Run)</button>
+          </div>
+          <div id="action-output" class="status-toast" style="display:none;"></div>
+        </div>
+        <div class="card">
+          <h2>Relevance &amp; Schedule Settings</h2>
+          <form id="settings-form" class="grid">
+            <label>Model Watch Minimum Score (20-95)<br><input type="number" id="set-mw-score" min="20" max="95" /></label>
+            <label>Briefing Minimum Score (20-95)<br><input type="number" id="set-br-score" min="20" max="95" /></label>
+            <label>Briefing Max Stories (3-15)<br><input type="number" id="set-br-max" min="3" max="15" /></label>
+            <label>Research Lookback Hours (12-168)<br><input type="number" id="set-lookback" min="12" max="168" /></label>
+            <div>
+              <button class="btn btn-primary" type="submit">Save Settings</button>
+            </div>
+          </form>
+          <div id="settings-status" class="muted" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="report-modal">
+    <div class="modal-head">
+      <strong id="modal-title">Report Preview</strong>
+      <button class="btn btn-outline" id="modal-close" type="button">Close</button>
+    </div>
+    <div class="modal-body">
+      <iframe id="modal-iframe" class="report-frame" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Report HTML Preview"></iframe>
+    </div>
+  </dialog>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    const badge = (label) => {
+      const low = String(label || "").toLowerCase();
+      let cls = "b-neutral";
+      if (["healthy","connected","completed","sent","high confidence","confirmed","released","configured_ready"].some(k => low.includes(k))) cls = "b-ok";
+      else if (["awaiting","dry_run","developing","medium","degraded","fallback","budget","not_configured"].some(k => low.includes(k))) cls = "b-warn";
+      else if (["failed","error","low confidence","speculative"].some(k => low.includes(k))) cls = "b-err";
+      return `<span class="badge ${cls}">${esc(label)}</span>`;
+    };
+
+    // Theme toggle
+    const applyTheme = (t) => { document.documentElement.dataset.theme = t; localStorage.setItem("ai_intel_theme", t); };
+    const savedTheme = localStorage.getItem("ai_intel_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(savedTheme);
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    // View tabs
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-" + btn.dataset.view).classList.add("active");
+        if (btn.dataset.view === "reports") loadReports();
+        if (btn.dataset.view === "library") loadLibrary();
+        if (btn.dataset.view === "integrations") loadIntegrations();
+        if (btn.dataset.view === "settings") loadSettings();
+      });
+    });
+
+    async function loadOverview() {
+      const res = await fetch("/api/overview");
+      const d = await res.json();
+      document.getElementById("clock-line").textContent =
+        `${d.timezone} (${d.tz_abbr}, DST=${d.is_dst ? "ON" : "OFF"}) • ${d.local_time.slice(0, 19).replace("T", " ")}`;
+
+      const c = d.counts;
+      document.getElementById("kpi-cards").innerHTML = `
+        <div class="card"><div class="kpi-label">System Health</div><div class="kpi-value">${badge(d.system_health.toUpperCase())}</div><div class="kpi-sub">${c.sources_enabled} active sources (${c.sources_failing} failing)</div></div>
+        <div class="card"><div class="kpi-label">Verified Stories</div><div class="kpi-value">${c.stories}</div><div class="kpi-sub">${c.raw_items} raw items ingested</div></div>
+        <div class="card"><div class="kpi-label">Models &amp; Benchmarks</div><div class="kpi-value">${c.model_releases} / ${c.benchmarks}</div><div class="kpi-sub">${c.video_analyses} videos • ${c.x_posts} X posts</div></div>
+        <div class="card"><div class="kpi-label">Reports &amp; Deliveries</div><div class="kpi-value">${c.reports}</div><div class="kpi-sub">${c.deliveries_sent} sent • ${c.deliveries_failed} failed</div></div>
+      `;
+
+      const nr = d.next_scheduled_runs;
+      document.getElementById("schedule-box").innerHTML = `
+        <table>
+          <tr><th>Report</th><th>Lisbon Time</th><th>UTC Equivalent</th><th>Zone</th></tr>
+          <tr><td><strong>Model Watch</strong></td><td class="mono">${esc(nr.model_watch.local_iso.slice(0,16).replace("T"," "))}</td><td class="mono">${esc(nr.model_watch.utc_iso.slice(0,16).replace("T"," "))}Z</td><td>${esc(nr.model_watch.tz_abbr)} (${esc(nr.model_watch.utc_offset)})</td></tr>
+          <tr><td><strong>AI Briefing</strong></td><td class="mono">${esc(nr.briefing.local_iso.slice(0,16).replace("T"," "))}</td><td class="mono">${esc(nr.briefing.utc_iso.slice(0,16).replace("T"," "))}Z</td><td>${esc(nr.briefing.tz_abbr)} (${esc(nr.briefing.utc_offset)})</td></tr>
+        </table>
+      `;
+
+      const ints = d.integrations;
+      document.getElementById("integration-summary").innerHTML = `
+        <table>
+          <tr><th>Integration</th><th>Status</th><th>Details</th></tr>
+          <tr><td>Gmail OAuth2</td><td>${badge(ints.gmail.state)}</td><td class="muted">${esc(ints.gmail.recipient)}</td></tr>
+          <tr><td>Gemini LLM</td><td>${badge(ints.gemini_llm.state)}</td><td class="muted">${esc(ints.gemini_llm.model)}</td></tr>
+          <tr><td>X / Twitter API</td><td>${badge(ints.x_twitter.state)}</td><td class="muted">$${ints.x_twitter.monthly_estimated_cost_usd} / $${ints.x_twitter.monthly_budget_usd}</td></tr>
+          <tr><td>Video Engine</td><td>${badge(ints.video_engine.state)}</td><td class="muted">${ints.video_engine.channels_monitored} YouTube channels</td></tr>
+          <tr><td>Database</td><td>${badge(ints.database.state)}</td><td class="muted">${esc(ints.database.dialect)}</td></tr>
+        </table>
+      `;
+
+      document.getElementById("deliveries-table").innerHTML = d.recent_deliveries.length ? `
+        <table><tr><th>Report</th><th>Status</th><th>When (UTC)</th></tr>
+        ${d.recent_deliveries.map(r => `<tr><td>${esc(r.subject || ("Report #" + r.report_id))}</td><td>${badge(r.status)}</td><td class="mono">${esc((r.delivered_at||"").slice(0,19).replace("T"," "))}</td></tr>`).join("")}
+        </table>` : `<div class="empty">No deliveries recorded yet.</div>`;
+
+      document.getElementById("runs-table").innerHTML = d.recent_runs.length ? `
+        <table><tr><th>Run</th><th>Status</th><th>Items / Stories</th><th>Sources OK</th></tr>
+        ${d.recent_runs.map(r => `<tr><td>#${r.id} ${esc(r.run_type)}</td><td>${badge(r.status)}</td><td>${r.items_discovered} / ${r.stories_created}</td><td>${r.sources_succeeded} ok / ${r.sources_failed} fail</td></tr>`).join("")}
+        </table>` : `<div class="empty">No research cycles executed yet.</div>`;
+
+      document.getElementById("logs-table").innerHTML = d.recent_logs.length ? `
+        <table><tr><th>Time</th><th>Level</th><th>Component</th><th>Message</th></tr>
+        ${d.recent_logs.map(l => `<tr><td class="mono">${esc((l.created_at||"").slice(0,19).replace("T"," "))}</td><td>${badge(l.level)}</td><td class="mono">${esc(l.component)}</td><td>${esc(l.message)}</td></tr>`).join("")}
+        </table>` : `<div class="empty">No system logs yet.</div>`;
+    }
+
+    async function loadReports() {
+      const t = document.getElementById("report-filter-type").value;
+      const q = document.getElementById("report-search").value;
+      const res = await fetch(`/api/reports?type=${encodeURIComponent(t)}&q=${encodeURIComponent(q)}`);
+      const d = await res.json();
+      document.getElementById("reports-table").innerHTML = d.reports.length ? `
+        <table><tr><th>Date</th><th>Type</th><th>Subject</th><th>Items</th><th>Action</th></tr>
+        ${d.reports.map(r => `<tr>
+          <td class="mono">${esc(r.report_date_local)}</td>
+          <td>${badge(r.report_type)}</td>
+          <td><strong>${esc(r.subject)}</strong><div class="muted" style="font-size:12px;">${esc(r.excerpt)}</div></td>
+          <td>${r.is_empty_report ? badge("Empty") : r.item_count}</td>
+          <td><button class="btn btn-outline" onclick="openReport(${r.id})">Inspect</button></td>
+        </tr>`).join("")}</table>` : `<div class="empty">No matching reports generated yet.</div>`;
+    }
+
+    window.openReport = async (id) => {
+      const res = await fetch(`/api/reports/${id}`);
+      const r = await res.json();
+      document.getElementById("modal-title").textContent = r.subject;
+      document.getElementById("modal-iframe").srcdoc = r.html_body;
+      document.getElementById("report-modal").showModal();
+    };
+    const modal = document.getElementById("report-modal");
+    document.getElementById("modal-close").addEventListener("click", () => modal.close());
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
+    async function loadLibrary() {
+      const sec = document.getElementById("library-section").value;
+      const q = document.getElementById("library-search").value;
+      const res = await fetch(`/api/library/${sec}?q=${encodeURIComponent(q)}`);
+      const d = await res.json();
+      if (!d.items.length) {
+        document.getElementById("library-table").innerHTML = `<div class="empty">No records in ${esc(sec)} yet. Run a research cycle first.</div>`;
+        return;
+      }
+      let html = "";
+      if (sec === "models") {
+        html = `<table><tr><th>Model</th><th>Org</th><th>Status</th><th>Confidence</th><th>Score</th><th>Why It Matters</th></tr>` +
+          d.items.map(m => `<tr><td><strong>${esc(m.model_name)}</strong></td><td>${esc(m.organization)}</td><td>${badge(m.status)}</td><td>${badge(m.confidence)}</td><td class="mono">${m.relevance_score}</td><td>${esc(m.why_it_matters)}</td></tr>`).join("") + `</table>`;
+      } else if (sec === "benchmarks") {
+        html = `<table><tr><th>Benchmark</th><th>Model</th><th>Score</th><th>Type</th><th>Methodology</th><th>Source</th></tr>` +
+          d.items.map(b => `<tr><td><strong>${esc(b.benchmark_name)}</strong></td><td>${esc(b.model_name)} <span class="muted mono">${esc(b.model_version)}</span></td><td class="mono"><strong>${esc(b.score)}</strong></td><td>${badge(b.source_type)}</td><td>${esc(b.methodology)}</td><td><a href="${esc(b.source_url)}" target="_blank" rel="noopener">Link</a></td></tr>`).join("") + `</table>`;
+      } else if (sec === "videos") {
+        html = `<table><tr><th>Video</th><th>Channel</th><th>Transcript</th><th>Signal</th><th>Why It Matters</th></tr>` +
+          d.items.map(v => `<tr><td><a href="${esc(v.url)}" target="_blank" rel="noopener"><strong>${esc(v.title)}</strong></a></td><td>${esc(v.channel)}</td><td>${badge(v.transcript_status)}</td><td class="mono">${v.technical_signal_score}</td><td>${esc(v.why_it_matters)}</td></tr>`).join("") + `</table>`;
+      } else if (sec === "x_posts") {
+        html = `<table><tr><th>Author</th><th>Claim</th><th>Verification</th><th>Confidence</th><th>Link</th></tr>` +
+          d.items.map(x => `<tr><td class="mono">${esc(x.author_handle)}</td><td>${esc(x.main_claim)}</td><td>${esc(x.verification_status)}</td><td>${badge(x.confidence)}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">Post</a></td></tr>`).join("") + `</table>`;
+      } else {
+        html = `<table><tr><th>Headline</th><th>Category</th><th>Status</th><th>Score</th><th>Primary Source</th></tr>` +
+          d.items.map(s => `<tr><td><a href="${esc(s.primary_source_url)}" target="_blank" rel="noopener"><strong>${esc(s.headline)}</strong></a><div class="muted" style="font-size:12px;">${esc((s.why_it_matters||"").slice(0,180))}</div></td><td>${badge(s.category)}</td><td>${badge(s.verification_status)}</td><td class="mono">${s.relevance_score}</td><td>${esc(s.primary_source_name)}</td></tr>`).join("") + `</table>`;
+      }
+      document.getElementById("library-table").innerHTML = html;
+    }
+
+    async function loadIntegrations() {
+      const [intRes, srcRes] = await Promise.all([fetch("/api/integrations"), fetch("/api/sources")]);
+      const ints = await intRes.json();
+      const srcs = (await srcRes.json()).sources;
+      document.getElementById("integrations-cards").innerHTML = Object.entries(ints).map(([k, v]) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="text-transform:uppercase;font-size:12px;letter-spacing:.05em;">${esc(k.replace("_", " "))}</strong>
+            ${badge(v.state)}
+          </div>
+          <p class="muted" style="margin:0;font-size:13px;">${esc(v.detail || v.pricing_note || "")}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("sources-table").innerHTML = `
+        <table><tr><th>Source</th><th>Category</th><th>Type</th><th>Weight</th><th>Failures</th><th>Last Success</th></tr>
+        ${srcs.map(s => `<tr>
+          <td><strong>${esc(s.name)}</strong> ${s.auto_discovered ? badge("auto") : ""}</td>
+          <td>${badge(s.category)}</td>
+          <td class="mono">${esc(s.source_type)}</td>
+          <td class="mono">${s.credibility_weight}</td>
+          <td>${s.consecutive_failures > 0 ? badge(s.consecutive_failures + " fail") : badge("0")}</td>
+          <td class="mono">${esc((s.last_success_at||"never").slice(0,19).replace("T"," "))}</td>
+        </tr>`).join("")}</table>`;
+    }
+
+    async function loadSettings() {
+      const res = await fetch("/api/settings");
+      const s = await res.json();
+      document.getElementById("set-mw-score").value = s.model_watch_min_score;
+      document.getElementById("set-br-score").value = s.briefing_min_score;
+      document.getElementById("set-br-max").value = s.briefing_max_stories;
+      document.getElementById("set-lookback").value = s.lookback_hours;
+    }
+
+    document.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const out = document.getElementById("action-output");
+        out.style.display = "block";
+        out.textContent = `Running ${btn.dataset.action}...`;
+        btn.disabled = true;
+        try {
+          const token = document.getElementById("admin-token-input").value.trim();
+          const res = await fetch("/api/actions/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(token ? { "X-Admin-Token": token } : {}) },
+            body: JSON.stringify({ action: btn.dataset.action, dry_run: true }),
+          });
+          const data = await res.json();
+          out.textContent = JSON.stringify(data, null, 2);
+          loadOverview();
+        } catch (err) {
+          out.textContent = "Error: " + err;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const token = document.getElementById("admin-token-input").value.trim();
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { "X-Admin-Token": token } : {}) },
+        body: JSON.stringify({
+          model_watch_min_score: Number(document.getElementById("set-mw-score").value),
+          briefing_min_score: Number(document.getElementById("set-br-score").value),
+          briefing_max_stories: Number(document.getElementById("set-br-max").value),
+          lookback_hours: Number(document.getElementById("set-lookback").value),
+        }),
+      });
+      document.getElementById("settings-status").textContent = res.ok ? "Settings saved." : "Failed to save (check Admin token).";
+    });
+
+    document.getElementById("report-search-btn").addEventListener("click", loadReports);
+    document.getElementById("library-search-btn").addEventListener("click", loadLibrary);
+    document.getElementById("library-section").addEventListener("change", loadLibrary);
+    document.getElementById("refresh-btn").addEventListener("click", loadOverview);
+
+    loadOverview();
+  </script>
+</body>
+</html>
