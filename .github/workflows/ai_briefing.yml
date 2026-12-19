@@ -50,6 +50,7 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISABLE_YTDLP_FALLBACK: "true"
         run: |
           GATE_FLAG=""
           if [ "${{ github.event_name }}" = "schedule" ]; then
@@ -59,4 +60,4 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             DRY_FLAG="--dry-run"
           fi
-          python -m ai_intel run-report briefing $GATE_FLAG $DRY_FLAG
+          python -u -m ai_intel run-report briefing $GATE_FLAG $DRY_FLAG

@@ -79,11 +79,12 @@ def run_research_cycle(
     summary.sources_total = len(sources)
 
     own_client = http_client is None
-    client = http_client or ResilientHttpClient(timeout=18.0, max_retries=3)
+    client = http_client or ResilientHttpClient(timeout=12.0, max_retries=2, backoff_base=0.5)
     collected_items: List[RawItem] = []
 
     try:
         for src in sources:
+            print(f"[discover] fetching: {src.name} ({src.source_type})", flush=True)
             try:
                 items, x_count, vid_count, etag, last_mod = _collect_single_source(
                     client=client,

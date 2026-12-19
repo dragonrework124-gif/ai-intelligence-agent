@@ -98,9 +98,13 @@ def fetch_youtube_transcript(video_id: str) -> Tuple[Optional[str], str]:
     except Exception:
         pass
 
-    # 2. Fallback: yt-dlp subtitle-only extraction (skip_download=True)
+    # 2. Fallback: yt-dlp subtitle-only extraction (skip_download=True, strict socket timeout + retries=0)
     try:
+        import os
         import yt_dlp  # type: ignore
+
+        if os.getenv("DISABLE_YTDLP_FALLBACK", "").lower() in {"1", "true", "yes"}:
+            return None, "unavailable"
 
         with tempfile.TemporaryDirectory(prefix="ai_intel_subs_") as tmpdir:
             ydl_opts = {
@@ -112,7 +116,9 @@ def fetch_youtube_transcript(video_id: str) -> Tuple[Optional[str], str]:
                 "outtmpl": str(Path(tmpdir) / "%(id)s.%(ext)s"),
                 "quiet": True,
                 "no_warnings": True,
-                "socket_timeout": 12,
+                "socket_timeout": 8,
+                "retries": 0,
+                "extractor_retries": 0,
             }
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([f"https://www.youtube.com/watch?v={video_id}"])

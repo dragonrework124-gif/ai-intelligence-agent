@@ -236,15 +236,16 @@ class Settings:
 def check_lisbon_schedule_gate(
     report_type: str,
     utc_now: Optional[datetime] = None,
-    tolerance_minutes: int = 35,
+    tolerance_minutes: int = 59,
     tz_name: str = "Europe/Lisbon",
 ) -> tuple[bool, str]:
     """
     DST-safe schedule gate for UTC-only cron runners (e.g., GitHub Actions).
 
     GitHub Actions triggers at both 06:00 & 07:00 UTC (for 07:00 Lisbon WET/WEST)
-    and 09:00 & 10:00 UTC (for 10:00 Lisbon WET/WEST). Only the trigger that
-    lands on the target Lisbon hour is permitted to execute.
+    and 09:00 & 10:00 UTC (for 10:00 Lisbon WET/WEST). Because GitHub cron runs
+    can be delayed by up to ~45 minutes on busy hours, matching the target local
+    hour handles late starts while still rejecting the wrong DST trigger.
     """
     target_hour = 7 if report_type == "model_watch" else 10
     tz = ZoneInfo(tz_name)
@@ -254,7 +255,7 @@ def check_lisbon_schedule_gate(
     local_dt = ref.astimezone(tz)
     target_dt = local_dt.replace(hour=target_hour, minute=0, second=0, microsecond=0)
     delta_minutes = abs((local_dt - target_dt).total_seconds()) / 60.0
-    if delta_minutes <= tolerance_minutes:
+    if local_dt.hour == target_hour and delta_minutes <= tolerance_minutes:
         return True, (
             f"Gate OPEN for {report_type}: Lisbon local time is "
             f"{local_dt.strftime('%Y-%m-%d %H:%M %Z')} (target {target_hour:02d}:00)."
