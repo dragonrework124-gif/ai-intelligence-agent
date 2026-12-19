@@ -184,14 +184,26 @@ def run_research_cycle(
         if llm_indices:
             print(f"[analyze] running Gemini synthesis on top {len(llm_indices)} stories...", flush=True)
 
+        llm_consecutive_failures = 0
+        llm_done = 0
         for idx, (cl, story) in enumerate(prelim_stories):
-            if idx in llm_indices:
-                story = analyze_cluster(
+            if idx in llm_indices and llm_consecutive_failures < 2:
+                llm_done += 1
+                print(f"[llm] {llm_done}/{len(llm_indices)}: {story.headline[:70]}", flush=True)
+                enriched = analyze_cluster(
                     cluster=cl,
                     settings=settings,
                     existing_fingerprints=existing_fp_map,
                     use_llm=True,
                 )
+                # Circuit breaker: if Gemini failed/timed out (unchanged headline & text), track failures
+                if enriched.what_happened == story.what_happened and enriched.why_it_matters == story.why_it_matters:
+                    llm_consecutive_failures += 1
+                    if llm_consecutive_failures >= 2:
+                        print("[llm] circuit breaker tripped after 2 consecutive fallbacks — continuing deterministically", flush=True)
+                else:
+                    llm_consecutive_failures = 0
+                story = enriched
             if story.is_reposted_old_news:
                 summary.old_news_filtered += 1
             story_id, material_changed = db.upsert_story(story)
