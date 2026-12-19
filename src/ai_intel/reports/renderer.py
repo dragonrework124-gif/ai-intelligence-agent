@@ -5,6 +5,8 @@ from __future__ import annotations
 import html
 from typing import Any, Dict, List
 
+from ai_intel.reports.translator import translate_category_pt, translate_label_pt
+
 
 EMPTY_MODEL_WATCH_TEXT = "Nada de interessante agora."
 
@@ -146,8 +148,8 @@ def render_model_watch_report(
             f"<div style='font-size:12px;color:#6b7280;margin-bottom:6px;'>MODELO #{idx} &middot; {_esc(d['organization'])}</div>"
             f"<h2 style='margin:0 0 10px 0;font-size:19px;line-height:1.3;color:#111827;'>{_esc(d['model_name'])}</h2>"
             "<div style='margin-bottom:12px;'>"
-            f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(d['status'])}'>{_esc(d['status'])}</span>"
-            f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(d['confidence'])}'>{_esc(d['confidence'])}</span>"
+            f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(d['status'])}'>{_esc(translate_label_pt(d['status']))}</span>"
+            f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(d['confidence'])}'>{_esc(translate_label_pt(d['confidence']))}</span>"
             f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;'>Nota {d['relevance_score']}/100</span>"
             "</div>"
             f"<p style='margin:6px 0;font-size:13px;color:#4b5563;'><strong>Anunciado/Publicado:</strong> {_esc(d.get('announcement_date') or 'Não divulgado')}{release_line}</p>"
@@ -239,13 +241,13 @@ def render_briefing_report(
         cards_html.append(
             "<div style='border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:16px;background:#ffffff;'>"
             f"<div style='font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:6px;'>"
-            f"STORY {idx} &middot; {_esc(st['category'].replace('_', ' '))} &middot; {_esc(st.get('published_date') or 'Recent')}</div>"
+            f"NOTÍCIA {idx} &middot; {_esc(translate_category_pt(st['category']))} &middot; {_esc(st.get('published_date') or 'Recente')}</div>"
             f"<h2 style='margin:0 0 10px 0;font-size:18px;line-height:1.35;color:#111827;'>"
             f"<a href='{_esc(st['primary_source_url'])}' style='color:#111827;text-decoration:none;'>{_esc(st['headline'])}</a></h2>"
             "<div style='margin-bottom:12px;'>"
-            f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(st['verification_status'])}'>{_esc(st['verification_status'])}</span>"
-            f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(st['confidence'])}'>{_esc(st['confidence'])}</span>"
-            f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;'>Signal {st['relevance_score']}/100</span>"
+            f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(st['verification_status'])}'>{_esc(translate_label_pt(st['verification_status']))}</span>"
+            f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(st['confidence'])}'>{_esc(translate_label_pt(st['confidence']))}</span>"
+            f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;'>Relevância {st['relevance_score']}/100</span>"
             "</div>"
             f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>O que aconteceu:</strong> {_esc(st['what_happened'])}</p>"
             f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>Por que importa:</strong> {_esc(st['why_it_matters'])}</p>"

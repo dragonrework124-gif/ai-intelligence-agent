@@ -14,11 +14,12 @@ from ai_intel.reports.renderer import (
     render_model_watch_empty,
     render_model_watch_report,
 )
+from ai_intel.reports.translator import format_date_pt, translate_to_pt_br
 
 
 def format_report_date_english(local_dt: datetime) -> str:
-    """Format date as '18 December 2026' without platform-dependent strftime flags."""
-    return f"{local_dt.day} {local_dt.strftime('%B %Y')}"
+    """Format date in Portuguese (pt-BR) as '19 de dezembro de 2026'."""
+    return format_date_pt(local_dt.day, local_dt.month, local_dt.year)
 
 
 def generate_daily_report(
@@ -61,12 +62,12 @@ def generate_daily_report(
                         "status": mr["status"],
                         "capabilities": json.loads(mr.get("capabilities_json") or "[]"),
                         "benchmarks": bms,
-                        "comparisons": mr.get("comparisons") or "No comparable same-methodology benchmarks available.",
-                        "availability_access": mr.get("availability_access") or "See primary source.",
-                        "pricing_context_changes": mr.get("pricing_context_changes") or "",
-                        "why_it_matters": mr.get("why_it_matters") or row.get("why_it_matters") or "",
+                        "comparisons": translate_to_pt_br(mr.get("comparisons") or "Sem comparação equivalente na mesma metodologia."),
+                        "availability_access": translate_to_pt_br(mr.get("availability_access") or "Veja a fonte original."),
+                        "pricing_context_changes": translate_to_pt_br(mr.get("pricing_context_changes") or ""),
+                        "why_it_matters": translate_to_pt_br(mr.get("why_it_matters") or row.get("why_it_matters") or ""),
                         "confidence": mr.get("confidence") or row.get("confidence"),
-                        "uncertainty_notes": mr.get("uncertainty_notes") or row.get("uncertainty_notes") or "",
+                        "uncertainty_notes": translate_to_pt_br(mr.get("uncertainty_notes") or row.get("uncertainty_notes") or ""),
                         "source_links": json.loads(mr.get("source_links_json") or "[]") or links,
                         "relevance_score": row["relevance_score"],
                     }
@@ -116,19 +117,19 @@ def generate_daily_report(
             stories_payload.append(
                 {
                     "story_id": sid,
-                    "headline": row["headline"],
+                    "headline": translate_to_pt_br(row["headline"]),
                     "category": row["category"],
-                    "published_date": (row.get("published_at") or "")[:10] or "Recent",
+                    "published_date": (row.get("published_at") or "")[:10] or "Recente",
                     "primary_source_name": row["primary_source_name"],
                     "primary_source_url": row["primary_source_url"],
                     "supporting_sources": json.loads(row.get("supporting_sources_json") or "[]"),
-                    "what_happened": row["what_happened"],
-                    "why_it_matters": row["why_it_matters"],
-                    "industry_consequences": row["industry_consequences"],
-                    "technical_details": row["technical_details"],
+                    "what_happened": translate_to_pt_br(row["what_happened"]),
+                    "why_it_matters": translate_to_pt_br(row["why_it_matters"]),
+                    "industry_consequences": translate_to_pt_br(row["industry_consequences"]),
+                    "technical_details": translate_to_pt_br(row["technical_details"]),
                     "verification_status": row["verification_status"],
                     "confidence": row["confidence"],
-                    "uncertainty_notes": row["uncertainty_notes"],
+                    "uncertainty_notes": translate_to_pt_br(row["uncertainty_notes"]),
                     "relevance_score": row["relevance_score"],
                 }
             )
