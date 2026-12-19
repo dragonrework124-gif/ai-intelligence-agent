@@ -370,7 +370,7 @@ def _synthesize_with_gemini(
     try:
         from google import genai
 
-        client = genai.Client(api_key=settings.gemini_api_key)
+        client = genai.Client(api_key=settings.gemini_api_key, http_options={"timeout": 30_000})
         evidence_blocks = []
         for idx, it in enumerate(cluster.items[:5], start=1):
             block = wrap_untrusted_block(

@@ -140,6 +140,7 @@ def run_research_cycle(
         summary.sources_auto_discovered = len(auto_sources)
 
         # Combine newly collected items with recent DB window for cross-source deduplication
+        print(f"[discover] finished {summary.sources_succeeded}/{summary.sources_total} sources ({summary.raw_items_discovered} items). Clustering...", flush=True)
         recent_items = db.get_recent_raw_items(hours=settings.lookback_hours, limit=350)
         by_key = {(it.canonical_url, it.content_hash): it for it in recent_items}
         for it in collected_items:
@@ -147,17 +148,50 @@ def run_research_cycle(
         working_items = list(by_key.values())
 
         # Cluster -> Verify -> Score -> Analyze -> Persist
+        # Two-pass design: fast deterministic pass on ALL clusters first, then cap Gemini
+        # LLM synthesis to the top `max_llm_stories` highest-scoring stories so cloud runs
+        # stay fast (~1-2 min) and respect Gemini API free-tier rate limits.
         clusters = cluster_raw_items(working_items)
         existing_rows = db.get_all_story_fingerprints(days=30)
         existing_fp_map = {row["fingerprint"]: row for row in existing_rows}
 
-        for cl in clusters:
-            story = analyze_cluster(
-                cluster=cl,
-                settings=settings,
-                existing_fingerprints=existing_fp_map,
-                use_llm=use_llm,
+        print(f"[analyze] scoring {len(clusters)} clusters deterministically...", flush=True)
+        prelim_stories = [
+            (
+                cl,
+                analyze_cluster(
+                    cluster=cl,
+                    settings=settings,
+                    existing_fingerprints=existing_fp_map,
+                    use_llm=False,
+                ),
             )
+            for cl in clusters
+        ]
+
+        llm_budget = 10 if (use_llm and settings.is_gemini_configured()) else 0
+        # Sort candidate indices for LLM synthesis by relevance score descending
+        ranked_for_llm = sorted(
+            (
+                i
+                for i, (_, st) in enumerate(prelim_stories)
+                if not st.is_reposted_old_news and st.relevance_score >= 55.0
+            ),
+            key=lambda i: prelim_stories[i][1].relevance_score,
+            reverse=True,
+        )[:llm_budget]
+        llm_indices = set(ranked_for_llm)
+        if llm_indices:
+            print(f"[analyze] running Gemini synthesis on top {len(llm_indices)} stories...", flush=True)
+
+        for idx, (cl, story) in enumerate(prelim_stories):
+            if idx in llm_indices:
+                story = analyze_cluster(
+                    cluster=cl,
+                    settings=settings,
+                    existing_fingerprints=existing_fp_map,
+                    use_llm=True,
+                )
             if story.is_reposted_old_news:
                 summary.old_news_filtered += 1
             story_id, material_changed = db.upsert_story(story)
@@ -165,6 +199,7 @@ def run_research_cycle(
             summary.stories_processed += 1
             if material_changed and not story.is_reposted_old_news:
                 summary.stories_with_material_updates += 1
+        print(f"[analyze] persisted {summary.stories_processed} stories ({summary.stories_with_material_updates} new/updated).", flush=True)
 
         summary.status = "completed" if summary.sources_succeeded > 0 or summary.sources_total == 0 else "failed"
         db.finish_pipeline_run(
