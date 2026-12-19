@@ -52,37 +52,37 @@ def render_model_watch_report(
     text_lines = [
         f"AI MODEL WATCH — {date_display} (07:00 {tz_label})",
         "=" * 64,
-        f"{len(discoveries)} verified model development(s) identified.",
+        f"{len(discoveries)} atualização(ões) verificada(s) de modelos de IA.",
         "",
     ]
     for idx, d in enumerate(discoveries, start=1):
         text_lines.append(f"{idx}. {d['model_name']} — {d['organization']}")
-        text_lines.append(f"   Status: {d['status']} | Confidence: {d['confidence']} | Relevance: {d['relevance_score']}/100")
-        text_lines.append(f"   Announcement/Publication Date: {d.get('announcement_date') or 'Not disclosed'}")
+        text_lines.append(f"   Status: {d['status']} | Confiança: {d['confidence']} | Relevância: {d['relevance_score']}/100")
+        text_lines.append(f"   Data do anúncio/publicação: {d.get('announcement_date') or 'Não divulgada'}")
         if d.get("release_date"):
-            text_lines.append(f"   Release Date: {d['release_date']}")
+            text_lines.append(f"   Data de lançamento: {d['release_date']}")
         if d.get("capabilities"):
-            text_lines.append(f"   Main Capabilities: {', '.join(d['capabilities'])}")
+            text_lines.append(f"   Principais capacidades: {', '.join(d['capabilities'])}")
         if d.get("pricing_context_changes"):
-            text_lines.append(f"   Pricing & Context: {d['pricing_context_changes']}")
-        text_lines.append(f"   Availability & Access: {d.get('availability_access') or 'Not disclosed'}")
+            text_lines.append(f"   Preços e contexto: {d['pricing_context_changes']}")
+        text_lines.append(f"   Disponibilidade e acesso: {d.get('availability_access') or 'Não divulgado'}")
         if d.get("benchmarks"):
             text_lines.append("   Benchmarks:")
             for bm in d["benchmarks"]:
-                src_tag = "Independent" if bm.get("source_type") == "independent_evaluation" else "Official Company"
+                src_tag = "Independente" if bm.get("source_type") == "independent_evaluation" else "Oficial da Empresa"
                 text_lines.append(
-                    f"     - {bm['benchmark_name']}: {bm['score']} [{src_tag} | version: {bm.get('model_version')} | "
-                    f"date: {bm.get('evaluation_date') or 'N/A'} | methodology: {bm.get('methodology')}]"
+                    f"     - {bm['benchmark_name']}: {bm['score']} [{src_tag} | versão: {bm.get('model_version')} | "
+                    f"data: {bm.get('evaluation_date') or 'N/A'} | metodologia: {bm.get('methodology')}]"
                 )
                 if bm.get("completeness_note"):
-                    text_lines.append(f"       Note: {bm['completeness_note']}")
-        text_lines.append(f"   Comparisons: {d.get('comparisons') or 'No equivalent same-methodology comparison available.'}")
-        text_lines.append(f"   Why it matters: {d.get('why_it_matters')}")
+                    text_lines.append(f"       Obs: {bm['completeness_note']}")
+        text_lines.append(f"   Comparações: {d.get('comparisons') or 'Sem comparação equivalente na mesma metodologia.'}")
+        text_lines.append(f"   Por que importa: {d.get('why_it_matters')}")
         if d.get("uncertainty_notes"):
-            text_lines.append(f"   Verification / Uncertainty: {d['uncertainty_notes']}")
-        text_lines.append("   Original Sources:")
+            text_lines.append(f"   Verificação / Limitações: {d['uncertainty_notes']}")
+        text_lines.append("   Fontes originais:")
         for s in d.get("source_links") or []:
-            text_lines.append(f"     - {s.get('name', 'Source')}: {s.get('url')}")
+            text_lines.append(f"     - {s.get('name', 'Fonte')}: {s.get('url')}")
         text_lines.append("")
     text_body = "\n".join(text_lines).strip()
 
@@ -111,63 +111,63 @@ def render_model_watch_report(
             notes = "; ".join(dict.fromkeys(bm.get("completeness_note", "") for bm in d["benchmarks"] if bm.get("completeness_note")))
             bm_html = (
                 "<div style='margin:14px 0;'>"
-                "<div style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;margin-bottom:6px;'>Benchmark Evidence</div>"
+                "<div style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;margin-bottom:6px;'>Evidências de Benchmark</div>"
                 "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;font-size:13px;border:1px solid #e5e7eb;'>"
                 "<thead><tr style='background:#f9fafb;text-align:left;'>"
                 "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Benchmark</th>"
-                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Score</th>"
-                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Version</th>"
-                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Source Type</th>"
-                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Methodology</th>"
+                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Nota</th>"
+                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Versão</th>"
+                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Tipo de Fonte</th>"
+                "<th style='padding:8px;border-bottom:1px solid #e5e7eb;'>Metodologia</th>"
                 "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
                 + (f"<div style='font-size:12px;color:#6b7280;margin-top:6px;'>{_esc(notes)}</div>" if notes else "")
                 + "</div>"
             )
 
         links_html = " &middot; ".join(
-            f"<a href='{_esc(s.get('url'))}' style='color:#1d4ed8;text-decoration:underline;'>{_esc(s.get('name') or 'Original Source')}</a>"
+            f"<a href='{_esc(s.get('url'))}' style='color:#1d4ed8;text-decoration:underline;'>{_esc(s.get('name') or 'Fonte original')}</a>"
             for s in (d.get("source_links") or [])
         )
-        release_line = f" &middot; <strong>Release:</strong> {_esc(d['release_date'])}" if d.get("release_date") else ""
+        release_line = f" &middot; <strong>Lançamento:</strong> {_esc(d['release_date'])}" if d.get("release_date") else ""
         pricing_block = (
-            f"<p style='margin:8px 0;font-size:14px;'><strong>Pricing &amp; Context Window:</strong> {_esc(d['pricing_context_changes'])}</p>"
+            f"<p style='margin:8px 0;font-size:14px;'><strong>Preços e Janela de Contexto:</strong> {_esc(d['pricing_context_changes'])}</p>"
             if d.get("pricing_context_changes")
             else ""
         )
         uncertainty_block = (
             f"<div style='margin-top:10px;padding:10px 12px;background:#fffbeb;border-left:3px solid #d97706;font-size:13px;color:#78350f;'>"
-            f"<strong>Verification &amp; Limitations:</strong> {_esc(d['uncertainty_notes'])}</div>"
+            f"<strong>Verificação e Limitações:</strong> {_esc(d['uncertainty_notes'])}</div>"
             if d.get("uncertainty_notes")
             else ""
         )
 
         cards_html.append(
             "<div style='border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:18px;background:#ffffff;'>"
-            f"<div style='font-size:12px;color:#6b7280;margin-bottom:6px;'>MODEL #{idx} &middot; {_esc(d['organization'])}</div>"
+            f"<div style='font-size:12px;color:#6b7280;margin-bottom:6px;'>MODELO #{idx} &middot; {_esc(d['organization'])}</div>"
             f"<h2 style='margin:0 0 10px 0;font-size:19px;line-height:1.3;color:#111827;'>{_esc(d['model_name'])}</h2>"
             "<div style='margin-bottom:12px;'>"
             f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(d['status'])}'>{_esc(d['status'])}</span>"
             f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(d['confidence'])}'>{_esc(d['confidence'])}</span>"
-            f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;'>Score {d['relevance_score']}/100</span>"
+            f"<span style='display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;'>Nota {d['relevance_score']}/100</span>"
             "</div>"
-            f"<p style='margin:6px 0;font-size:13px;color:#4b5563;'><strong>Announced/Published:</strong> {_esc(d.get('announcement_date') or 'Not disclosed')}{release_line}</p>"
-            f"<p style='margin:10px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>Why It Matters:</strong> {_esc(d.get('why_it_matters'))}</p>"
-            + (f"<div style='margin:10px 0;'><strong style='font-size:14px;'>Main Capabilities:</strong><ul style='margin:6px 0 0 18px;padding:0;font-size:14px;'>{caps_html}</ul></div>" if caps_html else "")
+            f"<p style='margin:6px 0;font-size:13px;color:#4b5563;'><strong>Anunciado/Publicado:</strong> {_esc(d.get('announcement_date') or 'Não divulgado')}{release_line}</p>"
+            f"<p style='margin:10px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>Por que importa:</strong> {_esc(d.get('why_it_matters'))}</p>"
+            + (f"<div style='margin:10px 0;'><strong style='font-size:14px;'>Principais capacidades:</strong><ul style='margin:6px 0 0 18px;padding:0;font-size:14px;'>{caps_html}</ul></div>" if caps_html else "")
             + bm_html
-            + f"<p style='margin:8px 0;font-size:14px;color:#374151;'><strong>Comparisons:</strong> {_esc(d.get('comparisons'))}</p>"
+            + f"<p style='margin:8px 0;font-size:14px;color:#374151;'><strong>Comparações:</strong> {_esc(d.get('comparisons'))}</p>"
             + pricing_block
-            + f"<p style='margin:8px 0;font-size:14px;color:#374151;'><strong>Availability &amp; Access:</strong> {_esc(d.get('availability_access'))}</p>"
+            + f"<p style='margin:8px 0;font-size:14px;color:#374151;'><strong>Disponibilidade e Acesso:</strong> {_esc(d.get('availability_access'))}</p>"
             + uncertainty_block
-            + f"<div style='margin-top:14px;padding-top:10px;border-top:1px solid #f3f4f6;font-size:13px;'><strong>Sources:</strong> {links_html}</div>"
+            + f"<div style='margin-top:14px;padding-top:10px;border-top:1px solid #f3f4f6;font-size:13px;'><strong>Fontes:</strong> {links_html}</div>"
             + "</div>"
         )
 
     html_body = _wrap_email_shell(
-        kicker="REPORT A — MODEL WATCH",
+        kicker="RELATÓRIO A — MODEL WATCH",
         title=f"AI Model Watch — {date_display}",
-        subtitle=f"07:00 {tz_label} &middot; {len(discoveries)} verified model development(s)",
+        subtitle=f"07:00 {tz_label} &middot; {len(discoveries)} atualização(ões) verificada(s) de modelos",
         body_html="".join(cards_html),
-        footer_note="Automated autonomous intelligence report. Official company benchmarks are explicitly separated from independent evaluations.",
+        footer_note="Relatório autônomo de inteligência. Benchmarks oficiais de empresas são separados de avaliações independentes.",
     )
     return html_body, text_body
 
@@ -247,21 +247,21 @@ def render_briefing_report(
             f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;margin-right:6px;{_badge_style(st['confidence'])}'>{_esc(st['confidence'])}</span>"
             f"<span style='display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;'>Signal {st['relevance_score']}/100</span>"
             "</div>"
-            f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>What Happened:</strong> {_esc(st['what_happened'])}</p>"
-            f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>Why It Matters:</strong> {_esc(st['why_it_matters'])}</p>"
-            f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#374151;'><strong>Industry Consequences:</strong> {_esc(st['industry_consequences'])}</p>"
-            f"<p style='margin:8px 0;font-size:13.5px;line-height:1.55;color:#4b5563;'><strong>Technical Details:</strong> {_esc(st['technical_details'])}</p>"
+            f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>O que aconteceu:</strong> {_esc(st['what_happened'])}</p>"
+            f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#1f2937;'><strong>Por que importa:</strong> {_esc(st['why_it_matters'])}</p>"
+            f"<p style='margin:8px 0;font-size:14px;line-height:1.6;color:#374151;'><strong>Consequências para a indústria:</strong> {_esc(st['industry_consequences'])}</p>"
+            f"<p style='margin:8px 0;font-size:13.5px;line-height:1.55;color:#4b5563;'><strong>Detalhes técnicos:</strong> {_esc(st['technical_details'])}</p>"
             + unc_html
-            + f"<div style='margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6;font-size:13px;'><strong>Sources:</strong> {sources_html}</div>"
+            + f"<div style='margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6;font-size:13px;'><strong>Fontes:</strong> {sources_html}</div>"
             + "</div>"
         )
 
     html_body = _wrap_email_shell(
-        kicker="REPORT B — AI INTELLIGENCE BRIEFING",
+        kicker="RELATÓRIO B — AI INTELLIGENCE BRIEFING",
         title=f"AI Intelligence Briefing — {date_display}",
-        subtitle=f"10:00 {tz_label} &middot; {len(stories)} curated ecosystem stories",
+        subtitle=f"10:00 {tz_label} &middot; {len(stories)} notícia(s) selecionada(s) do ecossistema de IA",
         body_html="".join(cards_html),
-        footer_note="Deduplicated across official labs, arXiv, GitHub, tech journalism, X/open social, and technical videos.",
+        footer_note="Deduplicado entre laboratórios oficiais, arXiv, GitHub, jornalismo de tecnologia, X/redes abertas e vídeos técnicos.",
     )
     return html_body, text_body
 
